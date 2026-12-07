@@ -1800,7 +1800,15 @@ function matchPathImpl<Path extends string>(
       if (isOptional && !value) {
         memo[paramName] = undefined;
       } else {
-        memo[paramName] = (value || "").replace(/%2F/g, "/");
+        memo[paramName] = (value || "").replace(
+          /%((?:25)*)(2[Ff])/g,
+          (_, prefix: string, slashHex: string) =>
+            prefix
+              ? `%${prefix.slice(2)}${slashHex}`
+              : slashHex === "2F"
+                ? "/"
+                : `%${slashHex}`,
+        );
       }
       return memo;
     },
@@ -1893,7 +1901,11 @@ export function decodePath(value: string) {
   try {
     return value
       .split("/")
-      .map((v) => decodeURIComponent(v).replace(/\//g, "%2F"))
+      .map((v) =>
+        decodeURIComponent(v)
+          .replace(/%((?:25)*2F)/gi, "%25$1")
+          .replace(/\//g, "%2F"),
+      )
       .join("/");
   } catch (error) {
     warning(

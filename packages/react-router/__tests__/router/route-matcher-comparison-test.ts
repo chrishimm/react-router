@@ -197,6 +197,34 @@ describe("V6 regex and route-pattern matcher comparison", () => {
         routeIds: ["file-details"],
         params: { name: "a/b" },
       });
+
+      assertSameBehavior(routes, "/files/a%252Fb/details", {
+        routeIds: ["file-details"],
+        params: { name: "a%2Fb" },
+      });
+
+      assertSameBehavior(routes, "/files/a%252fb/details", {
+        routeIds: ["file-details"],
+        params: { name: "a%2fb" },
+      });
+
+      assertSameBehavior(routes, "/files/a%25252Fb/details", {
+        routeIds: ["file-details"],
+        params: { name: "a%252Fb" },
+      });
+
+      assertSameBehavior(routes, "/files/a%252F%2Fb/details", {
+        routeIds: ["file-details"],
+        params: { name: "a%2F/b" },
+      });
+
+      let splatRoutes: DataRouteObject[] = [
+        { path: "/files/*", id: "file-splat" },
+      ];
+      assertSameBehavior(splatRoutes, "/files/a%2Fb/c%252Fd", {
+        routeIds: ["file-splat"],
+        params: { "*": "a/b/c%2Fd" },
+      });
     });
   });
 
